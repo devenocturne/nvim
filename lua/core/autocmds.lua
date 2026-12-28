@@ -45,3 +45,17 @@ autocmd('FileType', {
     })
   end,
 })
+
+-- Python 用 4 空格缩进 (PEP 8), 其余语言用全局默认的 2 空格
+-- (见 core/options.lua 的 tabstop/shiftwidth/softtabstop)
+autocmd('FileType', {
+  group = augroup('core-python-indent', { clear = true }),
+  desc = 'Python 缩进 4 空格',
+  pattern = 'python',
+  callback = function(ev)
+    vim.bo[ev.buf].tabstop = 4
+    vim.bo[ev.buf].shiftwidth = 4
+    vim.bo[ev.buf].softtabstop = 4
+    vim.bo[ev.buf].expandtab = true
+  end,
+})
