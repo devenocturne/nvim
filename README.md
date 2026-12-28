@@ -50,6 +50,9 @@ lua/
     snacks.lua            snacks.nvim 常用模块 + 搜索/终端等快捷键
     blink.lua             blink.cmp 安装与补全配置
     lsp.lua               Mason + 全部服务器启用 + LspAttach 快捷键
+    gitsigns.lua          Git 改动标记 + hunk 操作 (buffer 局部键位)
+    oil.lua               Oil 浮动文件管理 (编辑式增删改文件)
+    which_key.lua         which-key 按键提示窗 + <leader> 前缀分组
 nvim-pack-lock.json       vim.pack 版本锁定 (首次运行自动生成, 纳入 git)
 ```
 
@@ -110,8 +113,8 @@ blink.cmp 的补全能力以 (`get_lsp_capabilities(nil, true)`)
 
 按下 `<leader>` 后停顿约 200ms, which-key 会弹出当前前缀下可用键位
 及说明 (内容取自各映射的 `desc`); 也可用 `:WhichKey` 手动打开。
-其中 `<leader>b`/`c`/`g`/`s`/`u` 分别归为 Buffer/Code/Git/Search/Toggle
-分组 (见 `lua/plugins/which_key.lua`)。
+其中 `<leader>b`/`c`/`g`/`h`/`s`/`u` 分别归为
+Buffer/Code/Git/Hunk/Search/Toggle 分组 (见 `lua/plugins/which_key.lua`)。
 
 全局 (见 `lua/core/keymaps.lua`): `<leader>w` 保存, `<leader>qq` 退出,
 `<Esc>` 清除搜索高亮, `<C-h/j/k/l>` 窗口导航, `<leader>|`/`<leader>-`
@@ -149,6 +152,22 @@ Snacks (见 `lua/plugins/snacks.lua`; 搜索默认走 snacks.picker,
 
 另自动启用: 启动仪表盘、美化输入框与通知、大文件保护、
 缩进线与作用域高亮、平滑滚动、状态列、打开目录接管 netrw 等。
+
+Gitsigns / Oil (仅在 git 文件的 buffer 中, 见 `lua/plugins/gitsigns.lua`
+与 `lua/plugins/oil.lua`; snacks.explorer 仍负责打开目录,
+Oil 只通过浮动窗做编辑式文件增删改):
+
+| 键 | 作用 |
+| --- | --- |
+| `]c` / `[c` | 下一处 / 上一处改动块 (diff 模式回退内置跳转) |
+| `<leader>hs` / `hr` | 暂存 / 还原改动块 (可视模式作用于选区) |
+| `<leader>hS` / `hu` / `hR` | 暂存整文件 / 撤销暂存 / 还原整文件 |
+| `<leader>hp` / `hi` | 预览改动块 (浮窗 / 内联) |
+| `<leader>hb` | 查看当前行 blame (完整信息) |
+| `<leader>hd` / `hD` | 与暂存区 / 与上一提交 diff |
+| `<leader>hq` | 全部改动块写入 quickfix |
+| `ih` (文本对象) | 选中当前改动块 |
+| `<leader>o` | Oil 浮动文件管理 (改文件名后 `:w` 生效; `q` 关闭, `g.` 显示隐藏文件) |
 
 ## 维护命令
 
