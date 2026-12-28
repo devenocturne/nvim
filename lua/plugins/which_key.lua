@@ -15,9 +15,15 @@ wk.setup({
 
 -- 给多键前缀注册分组名。单键映射 (如 <leader>w 保存) 直接显示
 -- 其 desc, 无需分组:
---   <leader>b*  Buffer 相关 (如 bd 关闭 Buffer, 见 core.keymaps)
---   <leader>c*  代码动作 (LSP, 见 plugins.lsp 的 LspAttach)
+--   <leader>b*  Buffer 相关 (bd 关闭 Buffer, 见 plugins.snacks)
+--   <leader>c*  代码动作/重命名 (LSP, 见 plugins.lsp 与 snacks)
+--   <leader>g*  Git 相关 (lazygit/浏览器打开, 见 plugins.snacks)
+--   <leader>s*  搜索 (snacks.picker 各来源, 见 plugins.snacks)
+--   <leader>u*  开关切换 (snacks.toggle, 见 plugins.snacks)
 wk.add({
   { '<leader>b', group = 'Buffer' },
   { '<leader>c', group = 'Code' },
+  { '<leader>g', group = 'Git' },
+  { '<leader>s', group = 'Search' },
+  { '<leader>u', group = 'Toggle' },
 })

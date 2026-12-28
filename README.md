@@ -12,6 +12,7 @@
 | curl | blink.cmp 下载预编译 Rust 二进制、Mason 下载服务器时使用 |
 | Node.js | pyright、ts_ls、jsonls 等经 npm 安装的服务器需要 |
 | Go (可选) | 仅写 Go 时需要; 有 `go` 时 gopls 由 Mason 自动安装, 无 `go` 时自动跳过 (见下文) |
+| lazygit (可选) | 仅 `<leader>gg` (snacks.lazygit) 需要; 未安装时该键不可用, 其余功能不受影响 |
 | Nerd Font (可选) | 未安装时补全图标会显示为方框/空白, 不影响功能 |
 
 ## 快速开始
@@ -46,6 +47,7 @@ lua/
     keymaps.lua           通用快捷键
     autocmds.lua          自动命令
   plugins/
+    snacks.lua            snacks.nvim 常用模块 + 搜索/终端等快捷键
     blink.lua             blink.cmp 安装与补全配置
     lsp.lua               Mason + 全部服务器启用 + LspAttach 快捷键
 nvim-pack-lock.json       vim.pack 版本锁定 (首次运行自动生成, 纳入 git)
@@ -108,8 +110,8 @@ blink.cmp 的补全能力以 (`get_lsp_capabilities(nil, true)`)
 
 按下 `<leader>` 后停顿约 200ms, which-key 会弹出当前前缀下可用键位
 及说明 (内容取自各映射的 `desc`); 也可用 `:WhichKey` 手动打开。
-其中 `<leader>b` 归为 Buffer 分组、`<leader>c` 归为 Code 分组
-(见 `lua/plugins/which_key.lua`)。
+其中 `<leader>b`/`c`/`g`/`s`/`u` 分别归为 Buffer/Code/Git/Search/Toggle
+分组 (见 `lua/plugins/which_key.lua`)。
 
 全局 (见 `lua/core/keymaps.lua`): `<leader>w` 保存, `<leader>qq` 退出,
 `<Esc>` 清除搜索高亮, `<C-h/j/k/l>` 窗口导航, `<leader>|`/`<leader>-`
@@ -127,6 +129,26 @@ LSP (仅在服务器附加的 Buffer 中生效, 见 `lua/plugins/lsp.lua`):
 | `<leader>d` | 诊断浮窗 | |
 | `[d` / `]d` | 上/下一条诊断 (含浮窗) | |
 | `K` | 悬停文档 | Neovim 内置 |
+
+Snacks (见 `lua/plugins/snacks.lua`; 搜索默认走 snacks.picker,
+文件树走 snacks.explorer 并自动替代 netrw):
+
+| 键 | 作用 |
+| --- | --- |
+| `<leader>e` | 资源管理器 |
+| `<leader>sf` / `sg` / `sw` | 搜索文件 / 内容 / 光标词 (sw 支持选区) |
+| `<leader>sb` / `sr` / `sh` / `sd` | Buffer 列表 / 最近文件 / 帮助 / 诊断列表 |
+| `<leader>t` 或 `<C-/>` | 浮动终端 (开关式) |
+| `<leader>gg` / `<leader>gB` | Lazygit 界面 (需 lazygit) / 在浏览器打开当前文件 |
+| `<leader>z` | 禅模式 |
+| `<leader>.` | Scratch 临时笔记 |
+| `<leader>n` / `<leader>un` | 通知历史 / 关闭所有通知 |
+| `<leader>uw`/`us`/`uL`/`ul`/`ud`/`ug` | 自动换行/拼写/相对行号/行号/诊断/缩进线开关 |
+| `]]` / `[[` | 下一处 / 上一处 LSP 引用 |
+| `<leader>cR` | LSP 感知重命名文件 |
+
+另自动启用: 启动仪表盘、美化输入框与通知、大文件保护、
+缩进线与作用域高亮、平滑滚动、状态列、打开目录接管 netrw 等。
 
 ## 维护命令
 
