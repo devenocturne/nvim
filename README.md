@@ -106,6 +106,11 @@ blink.cmp 的补全能力以 (`get_lsp_capabilities(nil, true)`)
 
 ## 快捷键
 
+按下 `<leader>` 后停顿约 200ms, which-key 会弹出当前前缀下可用键位
+及说明 (内容取自各映射的 `desc`); 也可用 `:WhichKey` 手动打开。
+其中 `<leader>b` 归为 Buffer 分组、`<leader>c` 归为 Code 分组
+(见 `lua/plugins/which_key.lua`)。
+
 全局 (见 `lua/core/keymaps.lua`): `<leader>w` 保存, `<leader>qq` 退出,
 `<Esc>` 清除搜索高亮, `<C-h/j/k/l>` 窗口导航, `<leader>|`/`<leader>-`
 分割窗口, `<S-h>`/`<S-l>` 切换 Buffer, 可视模式 `J`/`K` 移动选中行等。
@@ -148,6 +153,10 @@ LSP (仅在服务器附加的 Buffer 中生效, 见 `lua/plugins/lsp.lua`):
   执行 `go install golang.org/x/tools/gopls@latest` 并确保
   `$(go env GOPATH)/bin` 在 PATH 中。本机不需要写 Go 时, 本配置
   已在无 `go` 时自动跳过 gopls 的安装与启用, 不会再报错。
+- **lua_ls 对 `vim.opt.xxx = 普通值` 报 assign-type-mismatch**: 上游把
+  `vim.opt` 字段一律类型化为 `vim.Option` 对象, 直接赋布尔/数字/字符串
+  会被判定为类型不匹配。本配置 `lua/core/options.lua` 的普通赋值均改用
+  类型精确的 `vim.o` (语义一致), 仅 `:append()` 等列表操作保留 `vim.opt`。
 - **某文件无补全/无诊断**: 多半服务器没装或没启动。先 `:Mason` 确认
   对应二进制已安装, 再 `:checkhealth vim.lsp` 看该服务器报错,
   常见原因是项目缺根标记文件 (如 `pyproject.toml`、`.git`)。
