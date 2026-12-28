@@ -44,7 +44,14 @@ require('snacks').setup({
     enabled = true, -- 美化 vim.notify
     timeout = 3000,
   },
-  picker = { enabled = true }, -- 文件/内容/buffer 选择器
+  picker = {
+    enabled = true, -- 文件/内容/buffer 选择器
+    icons = {
+      -- 文件列表显示类型图标 (经 Snacks.util.icon 取自
+      -- plugins.icons 提前 setup 的 mini.icons)
+      files = { enabled = true },
+    },
+  },
   quickfile = { enabled = true }, -- 打开文件时快速渲染
   scope = { enabled = true }, -- 高亮当前代码作用域
   scroll = { enabled = true }, -- 平滑滚动动画

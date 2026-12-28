@@ -11,12 +11,8 @@ vim.pack.add({
 })
 
 -- lualine 的 filetype 图标经 nvim-web-devicons 接口获取,
--- 用 mini.icons 的 mock 适配 (mini.icons 本体已在
--- plugins.oil 中 setup, 这里仅在未加载时补 setup 并做 mock)
-if not _G.MiniIcons then
-  require('mini.icons').setup()
-end
-require('mini.icons').mock_nvim_web_devicons()
+-- mini.icons 已在 plugins.icons 中 setup 并注册了 devicons
+-- 兼容 mock (与 snacks picker 共用同一套图标), 这里直接使用
 
 -- 图标: 与 craftzdog utils/icons.lua 相同的 Nerd Font 码点
 -- (Neovim 的 LuaJIT 没有 utf8 库, 用 vim.fn.nr2char 生成;

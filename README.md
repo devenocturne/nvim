@@ -115,8 +115,9 @@ ts_ls/lua_ls 等 LSP 生效, treesitter 分组即装即用。
 MatchParen 高亮, 只读时锁图标)、宏录制指示、诊断计数
 (awesome 图标)、git 增删改行数 (数据源为 gitsigns 的
 `gitsigns_status_dict`)、progress、location。dashboard 与
-oil 打开时不画状态栏。图标经 mini.icons 的 devicons mock
-适配, 与 snacks picker 共用一套图标。
+oil 打开时不画状态栏。图标经 `plugins.icons` 提前 setup 的
+mini.icons (含 devicons mock) 提供, 与 snacks picker 共用
+同一套图标。
 
 ## blink.cmp 补全
 
