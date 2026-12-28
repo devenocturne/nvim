@@ -19,9 +19,10 @@ end
 require('mini.icons').mock_nvim_web_devicons()
 
 -- 图标: 与 craftzdog utils/icons.lua 相同的 Nerd Font 码点
--- (用 utf8.char 写出, 避免源文件中混入不可见的私有区字符)
+-- (Neovim 的 LuaJIT 没有 utf8 库, 用 vim.fn.nr2char 生成;
+--  避免在源文件中直接写不可见的私有区字符)
 local function icon(codepoint)
-  return utf8.char(codepoint) .. ' '
+  return vim.fn.nr2char(codepoint) .. ' '
 end
 local icons = {
   diagnostics = {
@@ -72,7 +73,7 @@ local function get_root()
 end
 
 -- 项目根目录名组件: 根目录即 cwd 时隐藏 (信息冗余), 否则显示
-local root_icon = utf8.char(0xf126d) .. ' '
+local root_icon = vim.fn.nr2char(0xf126d) .. ' '
 local function root_component()
   local function name()
     local root = get_root()
@@ -98,7 +99,7 @@ end
 -- buffer 已修改时文件名改用 MatchParen 高亮; 只读时加锁图标
 -- (solarized-osaka 未定义 Bold 组, 补一个纯加粗版本供文件名使用)
 vim.api.nvim_set_hl(0, 'Bold', { bold = true })
-local lock_icon = ' ' .. utf8.char(0xf033e) .. ' '
+local lock_icon = ' ' .. vim.fn.nr2char(0xf033e) .. ' '
 local function pretty_path()
   return function(self)
     local path = vim.fn.expand('%:p')
@@ -139,7 +140,7 @@ end
 
 -- 宏录制指示: 录制中时在状态栏右侧闪现寄存器名
 -- (靠 refresh.events 的 RecordingEnter/Leave 立即刷新)
-local macro_icon = utf8.char(0xf044b) .. ' '
+local macro_icon = vim.fn.nr2char(0xf044b) .. ' '
 local function macro_recording()
   return {
     function()
