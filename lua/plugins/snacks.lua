@@ -13,7 +13,30 @@ vim.pack.add({
 
 require('snacks').setup({
   bigfile = { enabled = true }, -- 大文件保护
-  dashboard = { enabled = true }, -- 启动仪表盘
+  dashboard = {
+    enabled = true, -- 启动仪表盘
+    -- 覆盖默认 sections (opts.sections 会整体替换默认区):
+    -- 默认末尾的 startup 区直接 require('lazy.stats'), 本配置用
+    -- vim.pack 没有 lazy.nvim, 会在 UIEnter 时报错
+    -- "module 'lazy.stats' not found"。故只保留 header/keys,
+    -- 再加上无外部依赖的 recent_files 与 projects 区。
+    sections = {
+      { section = 'header' },
+      { section = 'keys', gap = 1, padding = 1 },
+      {
+        section = 'recent_files',
+        title = 'Recent Files',
+        indent = 2,
+        padding = 1,
+      },
+      {
+        section = 'projects',
+        title = 'Projects',
+        indent = 2,
+        padding = 1,
+      },
+    },
+  },
   explorer = { enabled = true }, -- 文件树 (替代 netrw)
   indent = { enabled = true }, -- 缩进线
   input = { enabled = true }, -- 美化 vim.ui.input
