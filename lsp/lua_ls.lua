@@ -43,8 +43,15 @@ return {
     end
 
     client.config.settings = client.config.settings or {}
+    -- settings.Lua 的推断类型是宽联合类型 (含 string 等),
+    -- 直接传给只收 table 的 tbl_deep_extend 会报
+    -- param-type-mismatch; 先用 type() 守卫收窄到 table
+    local lua_settings = client.config.settings.Lua
+    if type(lua_settings) ~= 'table' then
+      lua_settings = {}
+    end
     client.config.settings.Lua =
-      vim.tbl_deep_extend('force', client.config.settings.Lua or {}, {
+      vim.tbl_deep_extend('force', lua_settings, {
         runtime = {
           -- Neovim 使用 LuaJIT
           version = 'LuaJIT',
