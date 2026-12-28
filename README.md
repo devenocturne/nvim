@@ -206,6 +206,11 @@ Oil 只通过浮动窗做编辑式文件增删改):
   执行 `go install golang.org/x/tools/gopls@latest` 并确保
   `$(go env GOPATH)/bin` 在 PATH 中。本机不需要写 Go 时, 本配置
   已在无 `go` 时自动跳过 gopls 的安装与启用, 不会再报错。
+- **启动时报 `module 'lazy.stats' not found` (snacks dashboard)**: snacks
+  默认 dashboard 的 startup 区直接 `require('lazy.stats')`, 而本配置用
+  `vim.pack` 没有 lazy.nvim。已在 `lua/plugins/snacks.lua` 用
+  `dashboard.sections` 整体替换默认区并排除 startup 区
+  (保留 header/keys/recent_files/projects), 不要改回默认 sections。
 - **lua_ls 对 `vim.opt.xxx = 普通值` 报 assign-type-mismatch**: 上游把
   `vim.opt` 字段一律类型化为 `vim.Option` 对象, 直接赋布尔/数字/字符串
   会被判定为类型不匹配。本配置 `lua/core/options.lua` 的普通赋值均改用
