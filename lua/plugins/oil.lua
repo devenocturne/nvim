@@ -9,12 +9,9 @@
 
 vim.pack.add({
   'https://github.com/stevearc/oil.nvim',
-  -- 为 oil 与 snacks picker 提供文件图标 (未 setup 时两者
-  -- 都会自动降级为无图标, 不影响功能)
-  'https://github.com/nvim-mini/mini.icons',
 })
-
-require('mini.icons').setup()
+-- 文件图标由 plugins.icons 在 snacks 之前统一 setup 的
+-- mini.icons 提供 (oil 也走同一套图标源)
 
 require('oil').setup({
   -- 不接管目录打开: 'nvim .' 与 <leader>e 仍由 snacks.explorer 处理

@@ -15,10 +15,14 @@ require('core.autocmds')
 
 -- 插件配置
 -- 注意顺序: theme 最先 (其余插件高亮以主题色为基准);
--- snacks 次之 (bigfile/quickfile/notifier/input 要尽早接管);
+-- icons 次之 (mini.icons 必须赶在 snacks 之前 setup,
+-- picker/explorer 渲染时经 Snacks.util.icon() 读全局
+-- MiniIcons 取文件图标; devicons mock 也在此统一注册);
+-- snacks 再次 (bigfile/quickfile/notifier/input 要尽早接管);
 -- blink 再次 (lsp 需要它的 LSP capabilities);
 -- which-key 最后加载, 给已注册的快捷键补上分组说明
 require('plugins.theme')
+require('plugins.icons')
 require('plugins.snacks')
 require('plugins.blink')
 require('plugins.lsp')
