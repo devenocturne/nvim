@@ -14,6 +14,8 @@ require('core.keymaps')
 require('core.autocmds')
 
 -- 插件配置
--- 注意顺序: blink 先加载, lsp 需要它的 LSP capabilities
+-- 注意顺序: blink 先加载, lsp 需要它的 LSP capabilities;
+-- which-key 最后加载, 给已注册的快捷键补上分组说明
 require('plugins.blink')
 require('plugins.lsp')
+require('plugins.which_key')
