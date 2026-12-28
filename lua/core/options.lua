@@ -12,10 +12,10 @@ local opt = vim.o
 opt.number = true
 opt.relativenumber = true
 
--- 缩进: 4 空格
-opt.tabstop = 4
-opt.shiftwidth = 4
-opt.softtabstop = 4
+-- 缩进: 默认 2 空格 (Python 例外用 4 空格, 见 core/autocmds.lua)
+opt.tabstop = 2
+opt.shiftwidth = 2
+opt.softtabstop = 2
 opt.expandtab = true
 opt.smartindent = true
 
