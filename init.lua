@@ -1,0 +1,19 @@
+-- Neovim 0.14 配置入口
+-- 插件管理器: vim.pack (Neovim 0.12+ 内置)
+
+-- 提升启动速度, 必须放在最前面
+vim.loader.enable()
+
+-- Leader 键, 必须在加载 keymaps 之前设置
+vim.g.mapleader = ' '
+vim.g.maplocalleader = ' '
+
+-- 基础配置
+require('core.options')
+require('core.keymaps')
+require('core.autocmds')
+
+-- 插件配置
+-- 注意顺序: blink 先加载, lsp 需要它的 LSP capabilities
+require('plugins.blink')
+require('plugins.lsp')

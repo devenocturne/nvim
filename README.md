@@ -1,0 +1,138 @@
+# Neovim 配置 (vim.pack + LSP + blink.cmp)
+
+使用 Neovim 0.11+ 原生 `vim.lsp.config()` / `vim.lsp.enable()` API 与
+内置包管理器 `vim.pack` 管理插件, 补全引擎为 blink.cmp v1。
+
+## 环境要求
+
+| 依赖 | 说明 |
+| --- | --- |
+| Neovim ≥ 0.12 | 本配置目标版本 0.14.0; `vim.pack` 自 0.12 起内置为稳定版, 低版本不可用 |
+| Git | `vim.pack` 克隆插件、Mason 下载服务器都需要 |
+| curl | blink.cmp 下载预编译 Rust 二进制、Mason 下载服务器时使用 |
+| Nerd Font (可选) | 未安装时补全图标会显示为方框/空白, 不影响功能 |
+
+## 快速开始
+
+```sh
+# 作为标准配置目录使用:
+git clone <本仓库地址> ~/.config/nvim
+nvim
+```
+
+首次启动时会自动:
+
+1. `vim.pack` 下载 blink.cmp (固定在 1.x 最新版 tag)、friendly-snippets、
+   nvim-lspconfig、mason.nvim、mason-lspconfig.nvim,
+   并生成 `nvim-pack-lock.json` 锁定版本 (**请提交入 git**, 保证多机一致)。
+2. blink.cmp 在 `setup()` 时自动下载与当前 tag 匹配的预编译 Rust
+   模糊匹配二进制 (需网络; 下载失败会回退纯 Lua 实现并发出警告)。
+3. Mason 按 `ensure_installed` 列表自动安装缺失的 LSP 服务器二进制
+   (在交互会话中; 无头模式 `--headless` 不会自动安装)。
+
+可选: 把本仓库克隆在任意目录后用 `nvim -u <路径>/init.lua` 体验,
+但 `lsp/lua_ls.lua` 的定制基于 `stdpath('config')`, 正式使用建议按上法安装。
+
+## 目录结构
+
+```text
+init.lua                  入口: vim.loader、Leader 键、依次加载各模块
+lsp/lua_ls.lua            lua_ls 本地定制 (优先级高于 lspconfig 同名配置)
+lua/
+  core/
+    options.lua           基础选项
+    keymaps.lua           通用快捷键
+    autocmds.lua          自动命令
+  plugins/
+    blink.lua             blink.cmp 安装与补全配置
+    lsp.lua               Mason + 全部服务器启用 + LspAttach 快捷键
+nvim-pack-lock.json       vim.pack 版本锁定 (首次运行自动生成, 纳入 git)
+```
+
+## LSP
+
+服务器由三方协作:
+
+- **nvim-lspconfig**: 借用其 `lsp/*.lua` 官方配置 (启动命令、文件类型、
+  根目录探测)。不再使用已弃用的 `require('lspconfig').setup()`。
+- **mason.nvim / mason-lspconfig**: 负责把服务器二进制下载到本地,
+  `:Mason` 界面可查看/安装/更新; `setup({ ensure_installed = ... })`
+  在启动时补装缺失的服务器。
+- **`vim.lsp.enable(servers)`**: 在 `lua/plugins/lsp.lua` 中显式启用,
+  并关闭 mason-lspconfig 的 `automatic_enable` 避免双重启用。
+
+默认启用的服务器: `lua_ls`, `pyright`, `ts_ls`, `gopls`,
+`rust_analyzer`, `clangd`, `jsonls`, `yamlls`, `html`, `cssls`,
+`bashls`, `dockerls`。其中 lua_ls 额外有本地定制 (`lsp/lua_ls.lua`):
+编辑本 NeoVim 配置时感知 `vim.*` 全局告警的真实来源。
+
+**新增服务器**: 把名字同时加进 `lua/plugins/lsp.lua` 的 `servers`
+列表即可 (其余的 `ensure_installed` 与 `vim.lsp.enable` 共用此列表)。
+若服务器名在 lspconfig 与 Mason 包名不一致
+(如 `lua_ls` ↔ `lua-language-server`), mason-lspconfig 会按注册表
+自动映射。需要逐服务器调参时, 写 `vim.lsp.config('xxx', {...})`
+覆盖或在本仓库新建 `lsp/xxx.lua` 完全自定义。
+
+LSP 能力注入: `vim.lsp.config('*', { capabilities = ... })` 把
+blink.cmp 的补全能力以 (`get_lsp_capabilities(nil, true)`)
+叠加在 Neovim 默认能力之上, 对全部服务器生效。
+
+## blink.cmp 补全
+
+- 来源优先级: `lsp` → `path` → `snippets` → `buffer`
+- 片段: 内置 `vim.snippet` 引擎 + friendly-snippets 集合
+- 模糊匹配: Rust 预编译二进制 (免本地编译), 失败自动回退 Lua
+- 签名帮助: 已开启 (`signature.enabled = true`, 默认关闭的实验特性)
+
+关键键位 (`keymap.preset = 'default'`):
+
+| 键 | 作用 |
+| --- | --- |
+| `<C-space>` | 手动唤出补全菜单 |
+| `<C-y>` | 确认选中项 |
+| `<C-e>` | 取消补全 |
+| `<C-n>` / `<C-p>` / `<Up>` / `<Down>` | 上下选择 |
+| `<Tab>` / `<S-Tab>` | 片段占位符前进 / 后退 |
+| `<C-k>` | 显示签名帮助 |
+
+## 快捷键
+
+全局 (见 `lua/core/keymaps.lua`): `<leader>w` 保存, `<leader>qq` 退出,
+`<Esc>` 清除搜索高亮, `<C-h/j/k/l>` 窗口导航, `<leader>|`/`<leader>-`
+分割窗口, `<S-h>`/`<S-l>` 切换 Buffer, 可视模式 `J`/`K` 移动选中行等。
+
+LSP (仅在服务器附加的 Buffer 中生效, 见 `lua/plugins/lsp.lua`):
+
+| 键 | 作用 | 备注 |
+| --- | --- | --- |
+| `gd` / `gD` / `gi` | 跳转定义 / 声明 / 实现 | |
+| `gr` | 查看引用 | 内置 `grr` 亦可 |
+| `<leader>ca` | 代码动作 | 内置 `gra` 亦可 |
+| `<leader>rn` | 重命名 | 内置 `grn` 亦可 |
+| `<leader>f` | 格式化 (异步) | |
+| `<leader>d` | 诊断浮窗 | |
+| `[d` / `]d` | 上/下一条诊断 (含浮窗) | |
+| `K` | 悬停文档 | Neovim 内置 |
+
+## 维护命令
+
+```vim
+:packupdate          " 更新全部 vim.pack 插件 (blink 仍停留在 1.x)
+:Mason               " 查看/安装/更新 LSP 服务器
+:checkhealth vim.lsp " 诊断 LSP 客户端与配置问题
+:LspInstall lua_ls   " 手动安装某个服务器 (mason-lspconfig 提供)
+```
+
+更新后 `nvim-pack-lock.json` 会变化, 记得提交该文件。
+
+## 故障排查
+
+- **启动时报 Rust fuzzy matcher warning**: 说明预编译二进制未下载成功。
+  检查网络/curl 可用性后重启; 或确认插件是按 tag 安装的
+  (`:packupdate` 后查看 lockfile 中 blink.cmp 的版本)。
+- **某文件无补全/无诊断**: 多半服务器没装或没启动。先 `:Mason` 确认
+  对应二进制已安装, 再 `:checkhealth vim.lsp` 看该服务器报错,
+  常见原因是项目缺根标记文件 (如 `pyproject.toml`、`.git`)。
+- **图标显示为空白方框**: 终端字体非 Nerd Font;
+  在 `lua/plugins/blink.lua` 把 `nerd_font_variant` 改 `'normal'`
+  或换用已有的等宽 Nerd Font 字体。
