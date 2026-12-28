@@ -1,31 +1,24 @@
--- 主题: tokyonight-night
--- 文档: https://github.com/folke/tokyonight.nvim
+-- 主题: solarized-osaka (craftzdog 现行同款)
+-- 文档: https://github.com/craftzdog/solarized-osaka.nvim
 --
--- 选择理由: 深色高对比, 且对 Treesitter 分组与 LSP 语义高亮的
--- 覆盖最细致之一 —— 前端 (TS 类型、JSX 标签/属性、HTML/CSS
--- 的 tags/selectors) 与 Lua (变量、参数、函数调用) 都能清晰
--- 区分; 同时内置 snacks/blink.cmp/which-key 的适配高亮组,
--- 与本配置其余插件配合开箱即一致。
--- 切换变体: :colorscheme tokyonight-storm|moon|day (day 为浅色),
--- 或改下方 style 后重启。
+-- solarized-osaka 是 craftzdog (Takuya) 维护的 tokyonight 系分支,
+-- 采用 solarized 配色并在高对比 vivid 变体下优化了可读性;
+-- 其现行 dotfiles 即使用 style = 'vivid' + transparent = true。
+-- 前端 (TS 类型、JSX 标签/属性、HTML/CSS 标记) 与 Lua (变量、
+-- 参数、函数) 的语义高亮分组沿用了 tokyonight 的细致划分。
+--
+-- 本配置同时保留 folke/tokyonight 的安装: 随时可用
+-- :colorscheme tokyonight-night|storm|moon|day 切回对比;
+-- 改回默认只需把下面 colorscheme 一行改回并重启。
 
 vim.pack.add({
+  'https://github.com/craftzdog/solarized-osaka.nvim',
   'https://github.com/folke/tokyonight.nvim',
 })
 
-require('tokyonight').setup({
-  style = 'night',
-  transparent = false,
-  terminal_colors = true,
-  styles = {
-    comments = { italic = true },
-    keywords = { italic = true },
-    functions = {},
-    variables = {},
-    sidebars = 'dark',
-    floats = 'dark',
-  },
-  -- cache 默认开启 (上游编译缓存), 启动时自动按 style 生成/复用
+require('solarized-osaka').setup({
+  style = 'vivid', -- 高对比变体 (亮环境下文字仍清晰)
+  transparent = true, -- 透明背景, 跟随终端底色 (同 craftzdog)
 })
 
-vim.cmd.colorscheme('tokyonight-night')
+vim.cmd.colorscheme('solarized-osaka')
