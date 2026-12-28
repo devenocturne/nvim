@@ -44,7 +44,7 @@ map('n', '<C-Right>', '<cmd>vertical resize +2<cr>', {
 -- Buffer 切换 / 关闭
 map('n', '<S-h>', '<cmd>bprevious<cr>', { desc = '上一个 Buffer' })
 map('n', '<S-l>', '<cmd>bnext<cr>', { desc = '下一个 Buffer' })
-map('n', '<leader>bd', '<cmd>bdelete<cr>', { desc = '关闭 Buffer' })
+-- <leader>bd (关闭 Buffer) 由 plugins.snacks 用 snacks.bufdelete 定义
 
 -- 移动选中行 (可视模式)
 map('v', 'J', ":m '>+1<cr>gv=gv", { desc = '选中行下移' })
