@@ -14,9 +14,11 @@ require('core.keymaps')
 require('core.autocmds')
 
 -- 插件配置
--- 注意顺序: snacks 最先 (bigfile/quickfile/notifier/input 要尽早接管);
--- blink 次之 (lsp 需要它的 LSP capabilities);
+-- 注意顺序: theme 最先 (其余插件高亮以主题色为基准);
+-- snacks 次之 (bigfile/quickfile/notifier/input 要尽早接管);
+-- blink 再次 (lsp 需要它的 LSP capabilities);
 -- which-key 最后加载, 给已注册的快捷键补上分组说明
+require('plugins.theme')
 require('plugins.snacks')
 require('plugins.blink')
 require('plugins.lsp')

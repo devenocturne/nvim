@@ -47,6 +47,7 @@ lua/
     keymaps.lua           通用快捷键
     autocmds.lua          自动命令
   plugins/
+    theme.lua             tokyonight-night 主题 (最先加载)
     snacks.lua            snacks.nvim 常用模块 + 搜索/终端等快捷键
     blink.lua             blink.cmp 安装与补全配置
     lsp.lua               Mason + 全部服务器启用 + LspAttach 快捷键
@@ -90,6 +91,17 @@ nvim-pack-lock.json       vim.pack 版本锁定 (首次运行自动生成, 纳�
 LSP 能力注入: `vim.lsp.config('*', { capabilities = ... })` 把
 blink.cmp 的补全能力以 (`get_lsp_capabilities(nil, true)`)
 叠加在 Neovim 默认能力之上, 对全部服务器生效。
+
+## 主题
+
+默认主题为 **tokyonight-night** (见 `lua/plugins/theme.lua`, 在其余
+插件之前加载): 深色高对比, 对 Treesitter 分组与 LSP 语义高亮
+覆盖细致——前端的 TS 类型、JSX 标签/属性、HTML/CSS 标记与 Lua 的
+变量/参数/函数都易于区分, 且内置 snacks、blink.cmp、which-key、
+gitsigns 的适配组。当前配置未装 treesitter 插件, 主题的 semantic
+token 配色已对 ts_ls/lua_ls 等 LSP 生效, treesitter 分组即装即用。
+切换变体用 `:colorscheme tokyonight-storm|moon|day` (day 为浅色),
+改默认样式则修改 `theme.lua` 的 `style` 后重启 (主题缓存默认开启)。
 
 ## blink.cmp 补全
 
