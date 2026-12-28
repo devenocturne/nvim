@@ -53,6 +53,7 @@ lua/
     lsp.lua               Mason + 全部服务器启用 + LspAttach 快捷键
     gitsigns.lua          Git 改动标记 + hunk 操作 (buffer 局部键位)
     oil.lua               Oil 浮动文件管理 (编辑式增删改文件)
+    lualine.lua           lualine 状态栏 (craftzdog 布局移植)
     which_key.lua         which-key 按键提示窗 + <leader> 前缀分组
 nvim-pack-lock.json       vim.pack 版本锁定 (首次运行自动生成, 纳入 git)
 ```
@@ -94,14 +95,28 @@ blink.cmp 的补全能力以 (`get_lsp_capabilities(nil, true)`)
 
 ## 主题
 
-默认主题为 **tokyonight-night** (见 `lua/plugins/theme.lua`, 在其余
-插件之前加载): 深色高对比, 对 Treesitter 分组与 LSP 语义高亮
-覆盖细致——前端的 TS 类型、JSX 标签/属性、HTML/CSS 标记与 Lua 的
-变量/参数/函数都易于区分, 且内置 snacks、blink.cmp、which-key、
-gitsigns 的适配组。当前配置未装 treesitter 插件, 主题的 semantic
-token 配色已对 ts_ls/lua_ls 等 LSP 生效, treesitter 分组即装即用。
-切换变体用 `:colorscheme tokyonight-storm|moon|day` (day 为浅色),
-改默认样式则修改 `theme.lua` 的 `style` 后重启 (主题缓存默认开启)。
+默认主题为 **solarized-osaka** (craftzdog 现行同款, 见
+`lua/plugins/theme.lua`, 在其余插件之前加载): tokyonight 系分支,
+`vivid` 高对比变体 + 透明背景跟随终端底色; 前端的 TS 类型、
+JSX 标签/属性、HTML/CSS 标记与 Lua 的变量/参数/函数语义分组
+清晰, 且适配 snacks、blink.cmp、which-key、gitsigns。
+`folke/tokyonight.nvim` 同时保留安装, 可用
+`:colorscheme tokyonight-night|storm|moon|day` 切换对比;
+改回默认只需改 `theme.lua` 末尾的 colorscheme 行并重启。
+当前配置未装 treesitter 插件, 主题的 semantic token 配色已对
+ts_ls/lua_ls 等 LSP 生效, treesitter 分组即装即用。
+
+## 状态栏
+
+状态栏插件为 **lualine.nvim** (见 `lua/plugins/lualine.lua`),
+布局移植 craftzdog 现行 dotfiles: `theme = 'auto'` 跟随主题,
+`globalstatus` 全局单行; 左→右依次为 mode、branch、
+(项目根目录名)、文件类型图标、相对路径文件名 (已修改时
+MatchParen 高亮, 只读时锁图标)、宏录制指示、诊断计数
+(awesome 图标)、git 增删改行数 (数据源为 gitsigns 的
+`gitsigns_status_dict`)、progress、location。dashboard 与
+oil 打开时不画状态栏。图标经 mini.icons 的 devicons mock
+适配, 与 snacks picker 共用一套图标。
 
 ## blink.cmp 补全
 
