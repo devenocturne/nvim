@@ -10,6 +10,8 @@
 | Neovim ≥ 0.12 | 本配置目标版本 0.14.0; `vim.pack` 自 0.12 起内置为稳定版, 低版本不可用 |
 | Git | `vim.pack` 克隆插件、Mason 下载服务器都需要 |
 | curl | blink.cmp 下载预编译 Rust 二进制、Mason 下载服务器时使用 |
+| Node.js | pyright、ts_ls、jsonls 等经 npm 安装的服务器需要 |
+| Go (可选) | 仅写 Go 时需要; 有 `go` 时 gopls 由 Mason 自动安装, 无 `go` 时自动跳过 (见下文) |
 | Nerd Font (可选) | 未安装时补全图标会显示为方框/空白, 不影响功能 |
 
 ## 快速开始
@@ -61,10 +63,17 @@ nvim-pack-lock.json       vim.pack 版本锁定 (首次运行自动生成, 纳�
 - **`vim.lsp.enable(servers)`**: 在 `lua/plugins/lsp.lua` 中显式启用,
   并关闭 mason-lspconfig 的 `automatic_enable` 避免双重启用。
 
-默认启用的服务器: `lua_ls`, `pyright`, `ts_ls`, `gopls`,
+默认启用的服务器: `lua_ls`, `pyright`, `ts_ls`,
 `rust_analyzer`, `clangd`, `jsonls`, `yamlls`, `html`, `cssls`,
 `bashls`, `dockerls`。其中 lua_ls 额外有本地定制 (`lsp/lua_ls.lua`):
 编辑本 NeoVim 配置时感知 `vim.*` 全局告警的真实来源。
+
+**gopls 的特殊处理**: 它不在上面的固定列表里, 而是启动时检测
+本机 `go` 是否在 PATH 中——有才加入列表自动安装, 没有则跳过。
+原因是 Mason 安装 gopls 不是下载预编译包, 而是执行
+`go install golang.org/x/tools/gopls@<版本>`, 本机没有 Go 时
+每次启动都会安装失败并弹出报错。装好 Go 后重启即可恢复
+自动安装; 若不想装 Go, 直接忽略即可 (打开 `.go` 文件也不会报错)。
 
 **新增服务器**: 把名字同时加进 `lua/plugins/lsp.lua` 的 `servers`
 列表即可 (其余的 `ensure_installed` 与 `vim.lsp.enable` 共用此列表)。
@@ -130,6 +139,15 @@ LSP (仅在服务器附加的 Buffer 中生效, 见 `lua/plugins/lsp.lua`):
 - **启动时报 Rust fuzzy matcher warning**: 说明预编译二进制未下载成功。
   检查网络/curl 可用性后重启; 或确认插件是按 tag 安装的
   (`:packupdate` 后查看 lockfile 中 blink.cmp 的版本)。
+- **启动时报 `failed to install gopls`**: Mason 安装 gopls 实际是运行
+  `go install golang.org/x/tools/gopls@<版本>`, 需要本机装有 `go`
+  且能访问 Go module proxy。先确认 `go version` 有输出; 若有 Go
+  仍失败, 用 `:MasonLog` 看具体报错, 常见原因是 Go 版本过旧而
+  `GOTOOLCHAIN=local` (无法自动下载 gopls 要求的新工具链, 保持
+  默认的 `auto` 即可) 或 `go env GOPROXY` 的代理不可达。也可手动
+  执行 `go install golang.org/x/tools/gopls@latest` 并确保
+  `$(go env GOPATH)/bin` 在 PATH 中。本机不需要写 Go 时, 本配置
+  已在无 `go` 时自动跳过 gopls 的安装与启用, 不会再报错。
 - **某文件无补全/无诊断**: 多半服务器没装或没启动。先 `:Mason` 确认
   对应二进制已安装, 再 `:checkhealth vim.lsp` 看该服务器报错,
   常见原因是项目缺根标记文件 (如 `pyproject.toml`、`.git`)。

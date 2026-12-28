@@ -25,7 +25,6 @@ local servers = {
   'lua_ls', -- Lua (含本配置仓库的定制见 lsp/lua_ls.lua)
   'pyright', -- Python
   'ts_ls', -- TypeScript/JavaScript
-  'gopls', -- Go
   'rust_analyzer', -- Rust
   'clangd', -- C/C++
   'jsonls', -- JSON
@@ -35,6 +34,19 @@ local servers = {
   'bashls', -- Bash
   'dockerls', -- Dockerfile
 }
+
+-- gopls 是例外: 它没有预编译下载包, Mason 安装它实际执行的是
+-- `go install golang.org/x/tools/gopls@<版本>` (见 Mason 注册表
+-- 中 gopls 的 pkg:golang/... 来源), 需要本机 PATH 中有 go 工具链,
+-- 且能访问 Go module proxy。本机没有 Go 时, mason-lspconfig
+-- 每次启动自动安装都会失败并弹出
+-- "[mason-lspconfig.nvim] failed to install gopls"。
+-- 因此仅当检测到 go 时才自动安装并启用它; 没有 Go 时跳过,
+-- 打开 .go 文件也不会报错。装好 Go 后重启即可自动安装,
+-- 或随时用 `:MasonInstall gopls` 手动安装 (装好后重启生效)。
+if vim.fn.executable('go') == 1 then
+  table.insert(servers, 'gopls')
+end
 
 require('mason-lspconfig').setup({
   -- 首次启动时自动下载缺失的服务器二进制 (交互式会话才执行)
